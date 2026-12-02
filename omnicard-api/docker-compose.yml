@@ -1,0 +1,36 @@
+name: omnicard
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: omnicard_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: omnicard
+      POSTGRES_PASSWORD: omnicard
+      POSTGRES_DB: collectibles_db
+    ports:
+      # Override with OMNICARD_PG_PORT if the root ACoolCOLLECTOR stack already holds 5432.
+      - "${OMNICARD_PG_PORT:-5432}:5432"
+    volumes:
+      - omnicard_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omnicard -d collectibles_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: omnicard_redis
+    restart: unless-stopped
+    ports:
+      - "${OMNICARD_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  omnicard_pg:
